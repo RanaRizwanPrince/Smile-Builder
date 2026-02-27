@@ -1,34 +1,25 @@
 import React, { useEffect, useState } from "react";
 
-const HospitalPreloader = ({ children }) => {
+const ConstructionPreloader = ({ children }) => {
   const [progress, setProgress] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [showIcons, setShowIcons] = useState(false);
-  const [fadeOut, setFadeOut] = useState(false);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
 
-    let interval = setInterval(() => {
+    const interval = setInterval(() => {
       setProgress((prev) => {
-        if (prev < 100) return prev + 1;
-
-        clearInterval(interval);
-        setTimeout(() => {
-          setLoading(false);
-          setShowIcons(true);
-          document.body.style.overflow = "auto";
-
-          setTimeout(() => setFadeOut(true), 2500);
+        if (prev >= 100) {
+          clearInterval(interval);
           setTimeout(() => {
-            setShowIcons(false);
-            setFadeOut(false);
-          }, 3500);
-        }, 500);
-
-        return 100;
+            setLoading(false);
+            document.body.style.overflow = "auto";
+          }, 800);
+          return 100;
+        }
+        return prev + 1;
       });
-    }, 30);
+    }, 35);
 
     return () => {
       clearInterval(interval);
@@ -38,107 +29,139 @@ const HospitalPreloader = ({ children }) => {
 
   if (loading) {
     return (
-      <div style={styles.loaderWrapper}>
-        <div style={styles.brand}>SMILE BUILDER</div>
+      <div style={styles.wrapper}>
+        {/* Brand */}
+        <h1 style={styles.brand}>SMILE BUILDER</h1>
+        <p style={styles.sub}>Constructing the Future</p>
 
-        <div style={styles.barWrapper}>
-          <div style={{ ...styles.progressBar, width: `${progress}%` }} />
+        {/* Crane */}
+        <div style={styles.crane}>
+          <div style={styles.craneArm}></div>
+          <div style={styles.craneHook}></div>
         </div>
 
-        <div style={styles.percentage}>{progress}%</div>
-        <p style={styles.text}>Building with Trust & Quality</p>
+        {/* Building */}
+        <div style={styles.building}>
+          {[...Array(5)].map((_, i) => (
+            <div
+              key={i}
+              style={{
+                ...styles.floor,
+                opacity: progress > i * 20 ? 1 : 0.2,
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Progress */}
+        <div style={styles.progressBox}>
+          <div style={{ ...styles.progress, width: `${progress}%` }} />
+        </div>
+
+        <span style={styles.percent}>{progress}%</span>
       </div>
     );
   }
 
-  return (
-    <>
-      {showIcons &&
-        [...Array(30)].map((_, i) => {
-          const icons = ["🏗️", "🛠️", "🧱", "👷"];
-          return (
-            <div
-              key={i}
-              style={{
-                ...styles.icon,
-                left: `${Math.random() * 100}%`,
-                fontSize: `${18 + Math.random() * 22}px`,
-                animationDelay: `${Math.random() * 2}s`,
-                opacity: fadeOut ? 0 : 0.9,
-                transition: "opacity 1s ease",
-              }}
-            >
-              {icons[Math.floor(Math.random() * icons.length)]}
-            </div>
-          );
-        })}
-
-      {children}
-    </>
-  );
+  return <>{children}</>;
 };
 
 const styles = {
-  loaderWrapper: {
+  wrapper: {
     position: "fixed",
-    top: 0,
-    left: 0,
-    height: "100vh",
-    width: "100vw",
-    background: "linear-gradient(135deg, #0f2027, #203a43)",
+    inset: 0,
+    background: "radial-gradient(circle, #0f2b36, #06141a)",
     display: "flex",
     flexDirection: "column",
-    justifyContent: "center",
     alignItems: "center",
+    justifyContent: "center",
     zIndex: 9999,
+    color: "#fff",
   },
+
   brand: {
-    fontSize: "32px",
-    fontWeight: "700",
+    fontSize: "36px",
+    letterSpacing: "3px",
+    fontWeight: "800",
+    color: "#f9c74f",
+  },
+
+  sub: {
+    fontSize: "14px",
+    color: "#b5b5b5",
+    marginBottom: "35px",
     letterSpacing: "2px",
-    color: "#00A751",
-    marginBottom: "30px",
   },
-  barWrapper: {
-    width: "55%",
+
+  crane: {
+    position: "relative",
+    width: "220px",
+    height: "12px",
+    background: "#f9c74f",
+    marginBottom: "25px",
+  },
+
+  craneArm: {
+    position: "absolute",
+    left: "0",
+    top: "-80px",
+    width: "10px",
+    height: "80px",
+    background: "#f9c74f",
+  },
+
+  craneHook: {
+    position: "absolute",
+    left: "210px",
+    top: "0",
+    width: "2px",
+    height: "60px",
+    background: "#fff",
+    animation: "hookMove 1.5s infinite alternate",
+  },
+
+  building: {
+    width: "120px",
+    marginBottom: "25px",
+  },
+
+  floor: {
     height: "16px",
-    background: "#2f2f2f",
-    borderRadius: "10px",
+    marginBottom: "6px",
+    background: "linear-gradient(90deg, #6c757d, #adb5bd)",
+    borderRadius: "2px",
+    transition: "opacity 0.4s ease",
+  },
+
+  progressBox: {
+    width: "240px",
+    height: "10px",
+    background: "#1e1e1e",
+    borderRadius: "6px",
     overflow: "hidden",
-    marginBottom: "15px",
   },
-  progressBar: {
+
+  progress: {
     height: "100%",
-    background: "#00A751",
-    transition: "width 0.3s ease",
+    background: "linear-gradient(90deg, #f9c74f, #f9844a)",
+    transition: "width 0.3s linear",
   },
-  percentage: {
-    fontSize: "22px",
-    fontWeight: "600",
-    color: "#00A751",
-  },
-  text: {
-    marginTop: "8px",
+
+  percent: {
+    marginTop: "12px",
     fontSize: "15px",
-    color: "#ccc",
     letterSpacing: "1px",
-  },
-  icon: {
-    position: "fixed",
-    top: "-50px",
-    animation: "fall 3.5s linear forwards",
-    zIndex: 9998,
+    color: "#f9c74f",
   },
 };
 
-// Falling animation
-const styleSheet = document.styleSheets[0];
-styleSheet.insertRule(
-  `@keyframes fall {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(110vh); }
-  }`,
-  styleSheet.cssRules.length
-);
+/* Crane Hook Animation */
+const sheet = document.styleSheets[0];
+sheet.insertRule(`
+@keyframes hookMove {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(12px); }
+}
+`, sheet.cssRules.length);
 
-export default HospitalPreloader;
+export default ConstructionPreloader;
